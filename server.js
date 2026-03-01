@@ -221,7 +221,11 @@ app.post('/api/whatsapp/init', requireLogin, async (req, res) => {
         }
         const client = new Client({
             authStrategy: new LocalAuth({ clientId: username }),
-            puppeteer: { headless: true, args: ['--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage'] }
+            puppeteer: {
+                headless: true,
+                executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
+                args: ['--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage','--disable-gpu']
+            }
         });
         waStatus.set(username, { connected: false, qrCode: null, phone: null });
         client.on('qr',           async qr  => { waStatus.set(username, { connected: false, qrCode: await qrcode.toDataURL(qr), phone: null }); });
@@ -644,7 +648,7 @@ async function handleBusyRequest(req, res) {
 });
 
 // ─── START ────────────────────────────────────────────────────────────────────
-app.listen(PORT, async () => {
+app.listen(PORT, '0.0.0.0', async () => {
     console.log('\n╔══════════════════════════════════════════╗');
     console.log('║        WA Cloud Platform - READY!        ║');
     console.log(`║  URL  : http://localhost:${PORT}             ║`);

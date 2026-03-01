@@ -119,6 +119,9 @@ function getUserByPinLicense(lic, pin) {
     return null;
 }
 
+// ─── HEALTHCHECK ─────────────────────────────────────────────────────────────
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
 // ─── PAGES ────────────────────────────────────────────────────────────────────
 app.get('/',          (req, res) => res.sendFile(path.join(__dirname, 'public', 'login.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));

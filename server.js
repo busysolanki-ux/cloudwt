@@ -32,9 +32,11 @@ function getLocalIP() {
     }
     return '127.0.0.1';
 }
-const LOCAL_URL = process.env.BASE_URL || `http://${process.env.SERVER_IP || getLocalIP()}:${PORT}`;
+const LOCAL_URL = process.env.BASE_URL || 
+                  (process.env.RAILWAY_STATIC_URL ? `https://${process.env.RAILWAY_STATIC_URL}` : null) ||
+                  `http://${process.env.SERVER_IP || getLocalIP()}:${PORT}`;
 function getBaseUrl() { return global.NGROK_URL || LOCAL_URL; }
-console.log(`[INFO] Local PDF URL: ${LOCAL_URL}`);
+console.log(`[INFO] Base URL: ${LOCAL_URL}`);
 
 // ─── MIDDLEWARE ───────────────────────────────────────────────────────────────
 app.use(bodyParser.json());
@@ -648,30 +650,13 @@ async function handleBusyRequest(req, res) {
 });
 
 // ─── START ────────────────────────────────────────────────────────────────────
-app.listen(PORT, '0.0.0.0', async () => {
+app.listen(PORT, '0.0.0.0', () => {
+    const publicUrl = process.env.RAILWAY_STATIC_URL 
+        ? `https://${process.env.RAILWAY_STATIC_URL}` 
+        : `http://localhost:${PORT}`;
     console.log('\n╔══════════════════════════════════════════╗');
     console.log('║        WA Cloud Platform - READY!        ║');
-    console.log(`║  URL  : http://localhost:${PORT}             ║`);
+    console.log(`║  URL  : ${publicUrl.padEnd(32)} ║`);
     console.log('║  Login: superadmin / admin@123           ║');
     console.log('╚══════════════════════════════════════════╝\n');
-
-    // ── Try to start ngrok for public PDF links ───────────────────────────────
-    // Install once with: npm install ngrok
-    // Then PDF links will work for ANYONE over the internet
-    if (!process.env.BASE_URL) {
-        try {
-            const ngrok = require('ngrok');
-            const url   = await ngrok.connect(PORT);
-            // Override BASE_URL so all new PDF links use public URL
-            global.NGROK_URL = url;
-            console.log('\n╔══════════════════════════════════════════════════╗');
-            console.log('║  🌐 NGROK PUBLIC URL ACTIVE                      ║');
-            console.log(`║  ${url.padEnd(48)} ║`);
-            console.log('║  PDF links will work for ALL customers ✓         ║');
-            console.log('╚══════════════════════════════════════════════════╝\n');
-        } catch(e) {
-            console.log('[INFO] ngrok not available — PDF links work on local network only.');
-            console.log('[INFO] To enable internet links: npm install ngrok\n');
-        }
-    }
 });
